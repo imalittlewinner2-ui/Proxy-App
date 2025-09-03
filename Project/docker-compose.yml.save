@@ -1,0 +1,176 @@
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    volumes:
+      - ./homeassistant:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+    restart: unless-stopped
+    network_mode: host
+    privileged: true
+    environment:
+      - TZ=America/New_York
+
+  mattermost-db:
+    container_name: mattermost-db
+    image: postgres:13-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mmuser
+      POSTGRES_PASSWORD: mmuser_password
+      POSTGRES_DB: mattermost
+    volumes:
+      - ./mattermost/db:/var/lib/postgresql/data
+
+  mattermost-app:
+    container_name: mattermost-app
+    image: mattermost/mattermost-team-edition
+    restart: unless-stopped
+    ports:
+      - "443:8065"
+    environment:
+      - MM_SQLSETTINGS_DRIVERNAME=postgres
+      - MM_SQLSETTINGS_DATASOURCE=postgres://mmuser:mmuser_password@mattermost-db:5432/mattermost?sslmode=disable&connect_timeout=10
+      - MM_SERVICESETTINGS_LISTENADDRESS=:8065
+      - MM_SERVICESETTINGS_FORWARD80TO443=false
+      - MM_SERVICESETTINGS_ENABLEINSECUREOUTGOINGCONNECTIONS=true
+      - MM_SERVICESETTINGS_TLSCERTFILE=/certs/mattermost.crt
+      - MM_SERVICESETTINGS_TLSKEYFILE=/certs/mattermost.key
+      - MM_SERVICESETTINGS_CONNECTIONSECURITY=TLS
+    depends_on:
+      - mattermost-db
+    volumes:
+      - ./mattermost/app:/mattermost/data
+      - ./certs:/certs
+
+  matrix-db:
+    image: postgres:16
+    container_name: matrix-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: synapse
+      POSTGRES_USER: synapse
+      POSTGRES_PASSWORD: change_me_strong
+    volumes:
+      - ./matrix/data/postgres:/var/lib/postgresql/data
+    networks:
+      - matrix_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U synapse -d synapse"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  synapse:
+    image: matrixdotorg/synapse:latest
+    container_name: synapse
+    restart: unless-stopped
+    depends_on:
+      matrix-db:
+        condition: service_healthy
+    environment:
+      SYNAPSE_SERVER_NAME: "cryptochat.duckdns.org"
+      SYNAPSE_REPORT_STATS: "yes"
+      POSTGRES_HOST: matrix-db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: synapse
+      POSTGRES_USER: synapse
+      POSTGRES_PASSWORD: change_me_strong
+      UID: "991"
+      GID: "991"
+    volumes:
+      - ./matrix/data/synapse:/data
+    ports:
+      - "8008:8008"
+      - "8448:8448"
+    networks:
+      - matrix_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8008/_matrix/client/versions >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    ports:
+      - "8096:8096"
+      - "8920:8920"
+    volumes:
+      - ./jellyfin/config:/config
+      - ./jellyfin/cache:/cache
+      - /mnt/media:/media
+    environment:
+      - TZ=America/New_York
+    devices:
+      - /dev/dri:/dev/dri
+
+  pihole:
+    container_name: pihole
+    image: pihole/pihole:latest
+    hostname: pihole
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: "America/New_York"
+      DNSMASQ_LISTENING: all
+      WEBPASSWORD: "changeme"
+    volumes:
+      - ./pihole/etc-pihole:/etc/pihole
+      - ./pihole/etc-dnsmasq.d:/etc/dnsmasq.d
+
+  ultraviolet:
+    image: diffusehyperion/ultraviolet
+    container_name: ultraviolet
+    restart: unless-stopped
+    ports:
+      - "8080:8080"          # plain HTTP only, proxy will add TLS
+    environment:
+      - PORT=8080
+    networks:
+      - uv_net
+    depends_on:
+      - bare
+
+  bare:
+    build:
+      context: ./bare
+      dockerfile: Dockerfile
+    container_name: bare
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    networks:
+      - uv_net
+
+  auth-proxy:
+    build:
+      context: ./auth-proxy
+      dockerfile: Dockerfile
+    container_name: auth-proxy
+    restart: unless-stopped
+    ports:
+      - "8443:8443"          # Public HTTPS entrypoint
+    environment:
+      - PORT=8443
+      - UV_TARGET=http://ultraviolet:8080
+      - MATTERMOST_URL=https://mattermost-app:8065
+      - COOKIE_SECRET=change_me_long_random
+      - ONE_TIME_PATS=true
+    volumes:
+      - ./ultraviolet/certs:/certs:ro
+      - ./auth-proxy/blocklist.txt:/app/blocklist.txt:ro
+      - ./auth-proxy/state:/app/state
+    networks:
+      - uv_net
+    depends_on:
+      - ultraviolet
+
+networks:
+  matrix_net:
+    driver: bridge
+  uv_net:
+    driver: bridge
