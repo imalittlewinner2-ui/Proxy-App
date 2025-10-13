@@ -1,0 +1,27 @@
+[2025-08-31 02:00:00.023 -04:00] [INF] [47] Emby.Server.Implementations.ScheduledTasks.TaskManager: "Extract Chapter Images" Completed after 0 minute(s) and 0 seconds
+[2025-08-31 02:00:01.001 -04:00] [INF] [45] Emby.Server.Implementations.ScheduledTasks.TaskManager: Daily trigger for "Extract Chapter Images" set to fire at 2025-09-01 02:00:00.000 -04:00, which is 23:59:58.9987612 from now.
+[2025-08-31 03:00:00.016 -04:00] [INF] [70] Emby.Server.Implementations.ScheduledTasks.TaskManager: "Generate Trickplay Images" Completed after 0 minute(s) and 0 seconds
+[2025-08-31 03:00:01.011 -04:00] [INF] [54] Emby.Server.Implementations.ScheduledTasks.TaskManager: Daily trigger for "Generate Trickplay Images" set to fire at 2025-09-01 03:00:00.000 -04:00, which is 23:59:58.9888601 from now.
+[2025-08-31 11:08:08.952 -04:00] [INF] [23] Emby.Server.Implementations.Library.LibraryManager: Validating media library
+[2025-08-31 11:08:08.962 -04:00] [INF] [24] Emby.Server.Implementations.ScheduledTasks.TaskManager: "Media Segment Scan" Completed after 0 minute(s) and 0 seconds
+[2025-08-31 11:08:09.082 -04:00] [WRN] [23] MediaBrowser.Controller.Entities.BaseItem: Library folder "/config/data/playlists" is inaccessible or empty, skipping
+[2025-08-31 11:08:09.126 -04:00] [WRN] [24] MediaBrowser.Controller.Entities.BaseItem: Library folder "/config/data/playlists" is inaccessible or empty, skipping
+[2025-08-31 11:08:09.158 -04:00] [INF] [23] Emby.Server.Implementations.ScheduledTasks.TaskManager: "Scan Media Library" Completed after 0 minute(s) and 0 seconds
+[2025-08-31 23:08:08.929 -04:00] [INF] [73] Emby.Server.Implementations.ScheduledTasks.TaskManager: "Audio Normalization" Completed after 0 minute(s) and 0 seconds
+[2025-08-31 23:08:08.961 -04:00] [INF] [72] Emby.Server.Implementations.ScheduledTasks.TaskManager: "Download missing lyrics" Completed after 0 minute(s) and 0 seconds
+[2025-08-31 23:08:08.961 -04:00] [INF] [73] Emby.Server.Implementations.ScheduledTasks.TaskManager: "Clean Cache Directory" Completed after 0 minute(s) and 0 seconds
+[2025-08-31 23:08:09.016 -04:00] [INF] [73] Emby.Server.Implementations.ScheduledTasks.TaskManager: "Clean Transcode Directory" Completed after 0 minute(s) and 0 seconds
+[2025-08-31 23:08:09.043 -04:00] [INF] [54] Emby.Server.Implementations.ScheduledTasks.TaskManager: "Download missing subtitles" Completed after 0 minute(s) and 0 seconds
+[2025-08-31 23:08:09.045 -04:00] [INF] [73] Emby.Server.Implementations.ScheduledTasks.Tasks.OptimizeDatabaseTask: Optimizing and vacuuming jellyfin.db...
+[2025-08-31 23:08:09.045 -04:00] [INF] [72] Emby.Server.Implementations.ScheduledTasks.TaskManager: "Clean Log Directory" Completed after 0 minute(s) and 0 seconds
+[2025-08-31 23:08:09.128 -04:00] [INF] [54] Emby.Server.Implementations.ScheduledTasks.TaskManager: "TasksRefreshChannels" Completed after 0 minute(s) and 0 seconds
+[2025-08-31 23:08:09.169 -04:00] [INF] [73] Emby.Server.Implementations.ScheduledTasks.Tasks.OptimizeDatabaseTask: jellyfin.db optimized successfully!
+[2025-08-31 23:08:09.170 -04:00] [INF] [73] Emby.Server.Implementations.ScheduledTasks.TaskManager: "Optimize database" Completed after 0 minute(s) and 0 seconds
+[2025-08-31 23:08:11.417 -04:00] [INF] [72] Emby.Server.Implementations.ScheduledTasks.TaskManager: "Update Plugins" Completed after 0 minute(s) and 2 seconds
+[2025-08-31 23:08:12.161 -04:00] [INF] [72] Jellyfin.LiveTv.Guide.GuideManager: Refreshing guide with 7 days of guide data
+[2025-08-31 23:08:12.177 -04:00] [INF] [72] Emby.Server.Implementations.ScheduledTasks.TaskManager: "Refresh Guide" Completed after 0 minute(s) and 3 seconds
+[2025-08-31 23:09:09.944 -04:00] [INF] [74] Emby.Server.Implementations.ScheduledTasks.TaskManager: "Media Segment Scan" Completed after 0 minute(s) and 0 seconds
+[2025-08-31 23:09:09.948 -04:00] [INF] [54] Emby.Server.Implementations.Library.LibraryManager: Validating media library
+[2025-08-31 23:09:09.979 -04:00] [WRN] [54] MediaBrowser.Controller.Entities.BaseItem: Library folder "/config/data/playlists" is inaccessible or empty, skipping
+[2025-08-31 23:09:09.982 -04:00] [WRN] [54] MediaBrowser.Controller.Entities.BaseItem: Library folder "/config/data/playlists" is inaccessible or empty, skipping
+[2025-08-31 23:09:09.987 -04:00] [INF] [54] Emby.Server.Implementations.ScheduledTasks.TaskManager: "Scan Media Library" Completed after 0 minute(s) and 0 seconds

@@ -1,0 +1,113 @@
+services:
+  mattermost-db:
+    container_name: mattermost-db
+    image: postgres:13-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mmuser
+      POSTGRES_PASSWORD: mmuser_password
+      POSTGRES_DB: mattermost
+    volumes:
+      - ./mattermost/db:/var/lib/postgresql/data
+    networks:
+      - token_net
+
+  mattermost-app:
+    container_name: mattermost-app
+    image: mattermost/mattermost-team-edition
+    restart: unless-stopped
+    ports:
+      - "443:8065"
+    networks:
+      - token_net
+    environment:
+      - MM_SQLSETTINGS_DRIVERNAME=postgres
+      - MM_SQLSETTINGS_DATASOURCE=postgres://mmuser:mmuser_password@mattermost-db:5432/mattermost?sslmode=disable&connect_timeout=10
+      - MM_SERVICESETTINGS_LISTENADDRESS=:8065
+      - MM_SERVICESETTINGS_FORWARD80TO443=false
+      - MM_SERVICESETTINGS_ENABLEINSECUREOUTGOINGCONNECTIONS=true
+      - MM_SERVICESETTINGS_TLSCERTFILE=/certs/mattermost.crt
+      - MM_SERVICESETTINGS_TLSKEYFILE=/certs/mattermost.key
+      - MM_SERVICESETTINGS_CONNECTIONSECURITY=TLS
+    depends_on:
+      - mattermost-db
+    volumes:
+      - ./mattermost/app:/mattermost/data
+      - ./certs:/certs
+
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    ports:
+      - "8096:8096"
+      - "8920:8920"
+    volumes:
+      - ./jellyfin/config:/config
+      - ./jellyfin/cache:/cache
+      - /mnt/media:/media
+    environment:
+      - TZ=America/New_York
+    devices:
+      - /dev/dri:/dev/dri
+
+    ultraviolet:
+    image: diffusehyperion/ultraviolet
+    container_name: ultraviolet
+    restart: unless-stopped
+    ports:
+      - "8080:8080"          # plain HTTP only, proxy will add TLS
+    environment:
+      - BARE_SERVER=/bare/
+      - BARE_MUX_PATH=/baremux/worker.js
+      - PORT=8080
+    networks:
+      - uv_net
+    depends_on:
+      - bare
+
+  bare:
+    build:
+      context: ./bare
+      dockerfile: Dockerfile
+    container_name: bare
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    networks:
+      - uv_net
+
+  auth-proxy:
+    build:
+      context: ./auth-proxy
+      dockerfile: Dockerfile
+    container_name: auth-proxy
+    restart: unless-stopped
+    ports:
+      - "8443:8443"          # Public HTTPS entrypoint
+    environment:
+      - PORT=8443
+      - UV_TARGET=http://ultraviolet:8080
+      - MATTERMOST_URL=https://mattermost-app:8065   # keep HTTPS
+      - COOKIE_SECRET=change_me_long_random
+      - ONE_TIME_PATS=true
+    volumes:
+      - ./ultraviolet/certs:/certs:ro
+      - ./auth-proxy/blocklist.txt:/app/blocklist.txt:ro
+      - ./auth-proxy/app.js:/app/app.js:ro
+      - ./auth-proxy/state:/app/state
+    networks:
+      - uv_net
+      - token_net
+    depends_on:
+      ultraviolet:
+        condition: service_started
+      mattermost-app:
+        condition: service_healthy
+      bare:
+        condition: service_started
+networks:
+  uv_net:
+    driver: bridge
+  token_net:
+    driver: bridge
